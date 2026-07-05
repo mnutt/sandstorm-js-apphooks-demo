@@ -8,16 +8,11 @@ Proto RPC over the descriptor passed as fd 3, exports
 `sandstorm/grain.capnp:MainView`, and serves browser requests by returning a
 `sandstorm/web-session.capnp:WebSession`.
 
-## Regenerate Sandstorm Stubs
+## Sandstorm Bindings
 
-The checked-in stubs were generated with the installed `@mnutt/capnp-es`
-binary:
-
-```sh
-npm run generate:sandstorm
-```
-
-The script currently reads schemas from `/home/ubuntu/p/src/sandstorm/src`.
+Sandstorm Cap'n Proto bindings and app/web helpers come from the published
+`sandstorm-capnp-es` package. `sandstorm-capnp-es` provides helpers for common
+Sandstorm tasks, as well as exporting generated Sandstorm capnp schemas.
 
 ## Demo Routes
 
@@ -38,10 +33,9 @@ The app exercises these direct `WebSession` behaviors:
 
 ## Source Layout
 
-- `src/main.js` connects to fd 3 and exports `MainView`.
-- `src/main-view.js` implements the Sandstorm `MainView` hooks.
+- `src/main.js` starts the Sandstorm app through `sandstorm-capnp-es/app`.
+- `src/main-view.js` describes the Sandstorm `MainView`.
 - `src/web-session.js` implements `WebSession` routes.
-- `src/web-helpers.js` contains Cap'n Proto response and request helpers.
 - `src/notes.js` owns `/var` note persistence.
 
 ## Sandstorm

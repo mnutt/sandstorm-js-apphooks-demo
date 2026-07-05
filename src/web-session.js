@@ -1,25 +1,20 @@
-import { CapnpRpcError } from "@mnutt/capnp-es";
+import { createHash } from "node:crypto";
 import {
-  WebSession_CachePolicy_Scope,
-  WebSession_Response_ClientErrorCode,
-} from "./generated/sandstorm/web-session.js";
-import { readNotes, writeNotes } from "./notes.js";
-import {
-  acceptedEncodings,
-  acceptedTypes,
+  clientError,
+  download,
   escapeHtml,
-  etagFor,
-  headersToObject,
-  matchesNoneOf,
+  html,
+  json,
   methodNotAllowed,
-  normalizePath,
-  pairsToObject,
-  readData,
-  setClientError,
-  setContent,
-  setNoContent,
-  setRedirect,
-} from "./web-helpers.js";
+  noContent,
+  preconditionFailed,
+  redirect,
+} from "sandstorm-capnp-es/web";
+import { readNotes, writeNotes } from "./notes.js";
+
+function etagFor(body) {
+  return createHash("sha256").update(body).digest("base64url");
+}
 
 function renderHome() {
   return `<!doctype html>
@@ -81,61 +76,44 @@ function renderNotes(notes) {
 </html>`;
 }
 
-function inspectPayload(session, params) {
-  const context = params.context;
+function inspectPayload(request) {
   return {
-    session: {
-      basePath: session.basePath,
-      userAgent: session.userAgent,
-      acceptableLanguages: session.acceptableLanguages,
-    },
+    session: request.session,
     request: {
-      path: params.path,
-      ignoreBody: Boolean(params.ignoreBody),
-      cookies: pairsToObject(context.cookies),
-      accept: acceptedTypes(context.accept),
-      acceptEncoding: acceptedEncodings(context.acceptEncoding),
-      additionalHeaders: headersToObject(context.additionalHeaders),
+      path: request.rawPath,
+      normalizedPath: request.path,
+      ignoreBody: request.ignoreBody,
+      cookies: request.cookies,
+      accept: request.accept,
+      acceptEncoding: request.acceptEncoding,
+      additionalHeaders: request.headers,
     },
   };
 }
 
-function parseNoteText(params) {
-  if (!params._hasContent?.()) return "";
-  const body = readData(params.content.content);
-  const mimeType = params.content.mimeType;
+function parseNoteText(request) {
+  if (!request.hasBody) return "";
+  const mimeType = request.content?.mimeType;
   if (mimeType === "application/json") {
-    const parsed = JSON.parse(body);
+    const parsed = request.json();
     return String(parsed.text ?? "");
   }
-  const form = new URLSearchParams(body);
-  return form.get("text") ?? body;
+  const body = request.text();
+  return request.formData().get("text") ?? body;
 }
 
-export class DirectWebSession {
-  constructor(params) {
-    this.basePath = params.sessionParams?._hasBasePath?.()
-      ? params.sessionParams.basePath
-      : "";
-    this.userAgent = params.sessionParams?.userAgent ?? "";
-    this.acceptableLanguages = params.sessionParams?._hasAcceptableLanguages?.()
-      ? params.sessionParams.acceptableLanguages.toArray()
-      : [];
-  }
+export function createWebSessionHandlers() {
+  return {
+    async get(request) {
+      const path = request.path;
+      if (path === "") {
+        return html(renderHome(), {
+          ignoreBody: request.ignoreBody,
+        });
+      }
 
-  async get(params, results) {
-    const path = normalizePath(params.path);
-    if (path === "") {
-      setContent(results, renderHome(), "text/html; charset=utf-8", {
-        ignoreBody: params.ignoreBody,
-      });
-      return;
-    }
-
-    if (path === "status.json") {
-      setContent(
-        results,
-        JSON.stringify(
+      if (path === "status.json") {
+        return json(
           {
             ok: true,
             transport: "capnp-es",
@@ -143,195 +121,98 @@ export class DirectWebSession {
             session: "sandstorm/web-session.capnp:WebSession",
             bridge: false,
           },
-          null,
-          2,
-        ),
-        "application/json; charset=utf-8",
-        { ignoreBody: params.ignoreBody },
-      );
-      return;
-    }
-
-    if (path === "inspect") {
-      setContent(
-        results,
-        JSON.stringify(inspectPayload(this, params), null, 2),
-        "application/json; charset=utf-8",
-        { ignoreBody: params.ignoreBody },
-      );
-      return;
-    }
-
-    if (path === "notes") {
-      const notes = await readNotes();
-      const body = renderNotes(notes);
-      setContent(results, body, "text/html; charset=utf-8", {
-        ignoreBody: params.ignoreBody,
-        etag: etagFor(body),
-      });
-      return;
-    }
-
-    if (path === "etag") {
-      const body = JSON.stringify({ resource: "etag", value: "stable" }, null, 2);
-      const etag = etagFor(body);
-      if (matchesNoneOf(params.context, etag)) {
-        const precondition = results._initPreconditionFailed();
-        const matching = precondition._initMatchingETag();
-        matching.value = etag;
-        matching.weak = false;
-        return;
+          { ignoreBody: request.ignoreBody, pretty: true },
+        );
       }
-      setContent(results, body, "application/json; charset=utf-8", {
-        ignoreBody: params.ignoreBody,
-        etag,
-        cacheScope: WebSession_CachePolicy_Scope.PER_SESSION,
-        headers: { "x-sandstorm-app-demo": "etag" },
-      });
-      return;
-    }
 
-    if (path === "redirect") {
-      setRedirect(results, "status.json");
-      return;
-    }
+      if (path === "inspect") {
+        return json(inspectPayload(request), {
+          ignoreBody: request.ignoreBody,
+          pretty: true,
+        });
+      }
 
-    if (path === "download.txt") {
-      setContent(results, "Downloaded through WebSession.content.disposition.\n", "text/plain; charset=utf-8", {
-        ignoreBody: params.ignoreBody,
-        download: "apphooks-demo.txt",
-      });
-      return;
-    }
+      if (path === "notes") {
+        const notes = await readNotes();
+        const body = renderNotes(notes);
+        return html(body, {
+          ignoreBody: request.ignoreBody,
+          etag: etagFor(body),
+        });
+      }
 
-    if (path === "cookie") {
-      const cookies = pairsToObject(params.context.cookies);
-      setContent(
-        results,
-        JSON.stringify(
+      if (path === "etag") {
+        const payload = { resource: "etag", value: "stable" };
+        const body = JSON.stringify(payload, null, 2);
+        const etag = etagFor(body);
+        if (request.matchesNoneOf(etag)) {
+          return preconditionFailed(etag);
+        }
+        return json(payload, {
+          ignoreBody: request.ignoreBody,
+          pretty: true,
+          etag,
+          cacheScope: "perSession",
+          headers: { "x-sandstorm-app-demo": "etag" },
+        });
+      }
+
+      if (path === "redirect") {
+        return redirect("status.json");
+      }
+
+      if (path === "download.txt") {
+        return download(
+          "Downloaded through WebSession.content.disposition.\n",
+          "apphooks-demo.txt",
           {
-            previousCookieValue: cookies.apphooksDemo ?? null,
+            ignoreBody: request.ignoreBody,
+            mimeType: "text/plain; charset=utf-8",
+          },
+        );
+      }
+
+      if (path === "cookie") {
+        return json(
+          {
+            previousCookieValue: request.cookies.apphooksDemo ?? null,
             nextCookieValue: "seen",
           },
-          null,
-          2,
-        ),
-        "application/json; charset=utf-8",
-        {
-          ignoreBody: params.ignoreBody,
-          cookies: [{ name: "apphooksDemo", value: "seen" }],
-        },
-      );
-      return;
-    }
+          {
+            ignoreBody: request.ignoreBody,
+            pretty: true,
+            cookies: [{ name: "apphooksDemo", value: "seen" }],
+          },
+        );
+      }
 
-    setClientError(
-      results,
-      WebSession_Response_ClientErrorCode.NOT_FOUND,
-      "Not found.",
-    );
-  }
+      return clientError("notFound", "Not found.");
+    },
 
-  async post(params, results) {
-    const path = normalizePath(params.path);
-    if (path !== "notes") {
-      methodNotAllowed(results);
-      return;
-    }
+    async post(request) {
+      if (request.path !== "notes") {
+        return methodNotAllowed();
+      }
 
-    let text;
-    try {
-      text = parseNoteText(params).trim();
-    } catch {
-      setClientError(results, WebSession_Response_ClientErrorCode.BAD_REQUEST, "Could not parse note content.");
-      return;
-    }
+      let text;
+      try {
+        text = parseNoteText(request).trim();
+      } catch {
+        return clientError("badRequest", "Could not parse note content.");
+      }
 
-    if (!text) {
-      setClientError(results, WebSession_Response_ClientErrorCode.BAD_REQUEST, "Note text is required.");
-      return;
-    }
+      if (!text) {
+        return clientError("badRequest", "Note text is required.");
+      }
 
-    const notes = await readNotes();
-    notes.unshift({
-      text,
-      createdAt: new Date().toISOString(),
-    });
-    await writeNotes(notes.slice(0, 20));
+      const notes = await readNotes();
+      notes.unshift({
+        text,
+        createdAt: new Date().toISOString(),
+      });
+      await writeNotes(notes.slice(0, 20));
 
-    setNoContent(results, etagFor(JSON.stringify(notes)));
-  }
-
-  async put(_params, results) {
-    methodNotAllowed(results);
-  }
-
-  async delete(_params, results) {
-    methodNotAllowed(results);
-  }
-
-  async patch(_params, results) {
-    methodNotAllowed(results);
-  }
-
-  async propfind(_params, results) {
-    methodNotAllowed(results);
-  }
-
-  async proppatch(_params, results) {
-    methodNotAllowed(results);
-  }
-
-  async mkcol(_params, results) {
-    methodNotAllowed(results);
-  }
-
-  async copy(_params, results) {
-    methodNotAllowed(results);
-  }
-
-  async move(_params, results) {
-    methodNotAllowed(results);
-  }
-
-  async lock(_params, results) {
-    methodNotAllowed(results);
-  }
-
-  async unlock(_params, results) {
-    methodNotAllowed(results);
-  }
-
-  async acl(_params, results) {
-    methodNotAllowed(results);
-  }
-
-  async report(_params, results) {
-    methodNotAllowed(results);
-  }
-
-  async options(_params, results) {
-    results.davClass1 = false;
-    results.davClass2 = false;
-    results.davClass3 = false;
-    results._initDavExtensions(0);
-  }
-
-  async openWebSocket() {
-    throw new CapnpRpcError("WebSocket support is not implemented", {
-      code: "unimplemented",
-    });
-  }
-
-  async postStreaming() {
-    throw new CapnpRpcError("Streaming POST support is not implemented", {
-      code: "unimplemented",
-    });
-  }
-
-  async putStreaming() {
-    throw new CapnpRpcError("Streaming PUT support is not implemented", {
-      code: "unimplemented",
-    });
-  }
+      return noContent({ etag: etagFor(JSON.stringify(notes)) });
+    },
+  };
 }
