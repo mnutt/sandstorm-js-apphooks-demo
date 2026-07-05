@@ -21,7 +21,7 @@ function renderHome() {
 <html>
   <head>
     <meta charset="utf-8">
-    <title>Direct Cap'n Proto Sandstorm App</title>
+    <title>Sandstorm JS AppHooks Demo</title>
     <style>
       :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
       body { margin: 0; padding: 2rem; line-height: 1.5; }
@@ -36,7 +36,7 @@ function renderHome() {
   </head>
   <body>
     <main>
-      <h1>Direct Cap'n Proto Sandstorm App</h1>
+      <h1>Sandstorm JS AppHooks Demo</h1>
       <p>This page was served by a Node process exporting <code>Grain.MainView</code> and <code>WebSession</code> over fd 3.</p>
       <p>No <code>sandstorm-http-bridge</code> process is in the request path.</p>
       <form method="post" action="notes">
@@ -164,7 +164,7 @@ export function createWebSessionHandlers() {
       if (path === "download.txt") {
         return download(
           "Downloaded through WebSession.content.disposition.\n",
-          "apphooks-demo.txt",
+        "sandstorm-js-apphooks-demo.txt",
           {
             ignoreBody: request.ignoreBody,
             mimeType: "text/plain; charset=utf-8",

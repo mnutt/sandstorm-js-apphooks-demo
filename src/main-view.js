@@ -23,7 +23,7 @@ export function createMainView() {
       deniedPermissions: [],
       matchRequests: [],
       matchOffers: [],
-      appTitle: { defaultText: "Direct Cap'n Proto Node" },
+      appTitle: { defaultText: "Sandstorm JS AppHooks Demo" },
       eventTypes: [],
     },
     webSession: webSession(createWebSessionHandlers()),

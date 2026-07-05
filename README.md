@@ -1,4 +1,4 @@
-# Direct Cap'n Proto Sandstorm Node App
+# Sandstorm JS AppHooks Demo
 
 This is a classic Sandstorm app scaffold that does not run
 `sandstorm-http-bridge`.
@@ -22,7 +22,7 @@ The app exercises these direct `WebSession` behaviors:
 - `/status.json` returns a simple JSON status payload.
 - `/inspect` echoes session params and request context, including base path,
   user agent, languages, cookies, accept headers, and whitelisted headers.
-- `/notes` reads persistent notes from `/var/apphooks-test/notes.json`.
+- `/notes` reads persistent notes from `/var/apphooks-demo/notes.json`.
 - `POST /notes` accepts form or JSON content and writes persistent `/var`
   state.
 - `/etag` returns an ETag, a per-session cache policy, and a whitelisted
@@ -61,5 +61,5 @@ Build a package with:
 
 ```sh
 spktool build
-spktool pack /tmp/sandstorm-js-apphooks-test.spk
+spktool pack /tmp/sandstorm-js-apphooks-demo.spk
 ```

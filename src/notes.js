@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
-const notesPath = "/var/apphooks-test/notes.json";
+const notesPath = "/var/apphooks-demo/notes.json";
 
 export async function readNotes() {
   try {

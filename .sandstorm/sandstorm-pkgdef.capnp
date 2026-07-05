@@ -18,13 +18,13 @@ const pkgdef :Spk.PackageDefinition = (
   id = "94hy5rdjhjh1dme5q6ek86y1wygs0xmmt4gqws1mgu5egkyqaujh",
 
   manifest = (
-    appTitle = (defaultText = "Direct Cap'n Proto Node"),
+    appTitle = (defaultText = "Sandstorm JS AppHooks Demo"),
     appVersion = 0,
     appMarketingVersion = (defaultText = "0.1.0"),
 
     actions = [
       (
-        nounPhrase = (defaultText = "direct Cap'n Proto app"),
+        nounPhrase = (defaultText = "Sandstorm JS AppHooks demo"),
         command = .myCommand
       )
     ],
