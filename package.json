@@ -1,0 +1,16 @@
+{
+  "name": "sandstorm-js-apphooks-test",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:sandstorm": "npx capnp-es --output=js,ts,dts:src/generated --src-prefix=/home/ubuntu/p/src/sandstorm/src -I/home/ubuntu/p/src/sandstorm/src /home/ubuntu/p/src/sandstorm/src/sandstorm/grain.capnp /home/ubuntu/p/src/sandstorm/src/sandstorm/web-session.capnp /home/ubuntu/p/src/sandstorm/src/sandstorm/util.capnp /home/ubuntu/p/src/sandstorm/src/sandstorm/identity.capnp /home/ubuntu/p/src/sandstorm/src/sandstorm/powerbox.capnp /home/ubuntu/p/src/sandstorm/src/sandstorm/activity.capnp",
+    "start": "node src/main.js"
+  },
+  "dependencies": {
+    "@mnutt/capnp-es": "^0.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

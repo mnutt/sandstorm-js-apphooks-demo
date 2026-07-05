@@ -1,0 +1,46 @@
+# *** WARNING: GENERATED FILE ***
+# This file is automatically updated and rewritten in sorted order every time
+# the app runs in dev mode. You may manually add or remove files, but don't
+# expect comments or ordering to be retained.
+etc/ld.so.cache
+etc/localtime
+etc/ssl/openssl.cnf
+lib
+lib64
+opt/app/node_modules/@mnutt/capnp-es/dist/capnp/rpc.mjs
+opt/app/node_modules/@mnutt/capnp-es/dist/capnp/stream.mjs
+opt/app/node_modules/@mnutt/capnp-es/dist/index.mjs
+opt/app/node_modules/@mnutt/capnp-es/dist/node/index.mjs
+opt/app/node_modules/@mnutt/capnp-es/dist/shared/capnp-es.-PjN5D7P.mjs
+opt/app/node_modules/@mnutt/capnp-es/dist/shared/capnp-es.2t3WiX8T.mjs
+opt/app/node_modules/@mnutt/capnp-es/dist/shared/capnp-es.BC_cLggu.mjs
+opt/app/node_modules/@mnutt/capnp-es/dist/shared/capnp-es.BylpbGNO.mjs
+opt/app/node_modules/@mnutt/capnp-es/dist/shared/capnp-es.D7Alb_lP.mjs
+opt/app/node_modules/@mnutt/capnp-es/dist/shared/capnp-es.FsZL20ID.mjs
+opt/app/node_modules/@mnutt/capnp-es/dist/shared/capnp-es.QN5nOfqw.mjs
+opt/app/node_modules/@mnutt/capnp-es/package.json
+opt/app/package.json
+opt/app/src/generated/sandstorm/activity.js
+opt/app/src/generated/sandstorm/grain.js
+opt/app/src/generated/sandstorm/identity.js
+opt/app/src/generated/sandstorm/powerbox.js
+opt/app/src/generated/sandstorm/util.js
+opt/app/src/generated/sandstorm/web-session.js
+opt/app/src/main-view.js
+opt/app/src/main.js
+opt/app/src/notes.js
+opt/app/src/web-helpers.js
+opt/app/src/web-session.js
+proc/cpuinfo
+sandstorm-manifest
+usr/bin/node
+usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+usr/lib/x86_64-linux-gnu/libc.so.6
+usr/lib/x86_64-linux-gnu/libdl.so.2
+usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+usr/lib/x86_64-linux-gnu/libm.so.6
+usr/lib/x86_64-linux-gnu/libpthread.so.0
+usr/lib/x86_64-linux-gnu/libstdc++.so.6
+usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+usr/lib64/ld-linux-x86-64.so.2
+usr/share/zoneinfo/Etc/UTC

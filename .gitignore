@@ -1,0 +1,4 @@
+.codex/skills/sandstorm-app-author/
+node_modules/
+*.swp
+*.swo
